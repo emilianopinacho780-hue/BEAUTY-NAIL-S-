@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA Nail Atelier | Estudio Interactivo & Nail Art 3D</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js para síntesis de audio ASMR y ambiente sin archivos externos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        aura: {
+                            cream: '#FDF8F5',
+                            blush: '#F7E6E1',
+                            rose: '#E8B4B8',
+                            terracotta: '#C87D75',
+                            plum: '#2D1E2F',
+                            gold: '#D4AF37',
+                            glass: 'rgba(255, 255, 255, 0.72)'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'shimmer': 'shimmer 2.5s linear infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para texturas de uñas y efectos visuales avanzados */
+        body {
+            background-color: #FDF8F5;
+            color: #2D1E2F;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 40px -15px rgba(45, 30, 47, 0.08);
+        }
+
+        /* Acabados de esmalte simulados mediante CSS */
+        .finish-glossy {
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+        }
+        .finish-matte {
+            filter: contrast(0.92) brightness(0.98);
+        }
+        .finish-chrome {
+            filter: contrast(1.25) saturate(1.2) drop-shadow(0 0 8px rgba(255,255,255,0.6));
+        }
+        .finish-holo {
+            animation: holoShift 4s infinite alternate ease-in-out;
+        }
+
+        @keyframes holoShift {
+            0% { filter: hue-rotate(0deg) brightness(1.05); }
+            100% { filter: hue-rotate(45deg) brightness(1.15); }
+        }
+
+        /* Estilo personalizado para sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #2D1E2F;
+            border: 3px solid #FDF8F5;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            cursor: pointer;
+            margin-top: -7px;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #E8B4B8;
+            border-radius: 999px;
+        }
+
+        /* Ocultar barra de scroll en carruseles manteniendo funcionalidad */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-aura-rose selection:text-aura-plum">
+
+    <!-- Notificación Toast Flotante (Reemplazo elegante de alert) -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Barra de Navegación Superior con Consola de Audio ASMR -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-aura-rose/30 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Logo Ilustrado -->
+            <a href="#" class="flex items-center gap-3 group" onclick="playSound('chime')">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-aura-plum to-aura-terracotta flex items-center justify-center text-white shadow-lg group-hover:rotate-6 transition-transform">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 2C9.5 2 7.5 4.5 7.5 8.5V16C7.5 18.5 9.5 21 12 21C14.5 21 16.5 18.5 16.5 16V8.5C16.5 4.5 14.5 2 12 2Z" fill="rgba(255,255,255,0.2)"/>
+                        <path d="M10 7C10 5.5 11 4.5 12 4.5" stroke-linecap="round"/>
+                        <circle cx="12" cy="14" r="1.5" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-serif text-2xl font-bold tracking-tight text-aura-plum block leading-none">AURA</span>
+                    <span class="text-[10px] uppercase tracking-[0.25em] text-aura-terracotta font-semibold">Nail Atelier 3D</span>
+                </div>
+            </a>
+
+            <!-- Enlaces de navegación -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-aura-plum/80">
+                <a href="#atelier-studio" class="hover:text-aura-terracotta transition-colors">Estudio Interactivo</a>
+                <a href="#visual-reels" class="hover:text-aura-terracotta transition-colors">Video Lookbook</a>
+                <a href="#ilustraciones-arte" class="hover:text-aura-terracotta transition-colors">Ilustraciones & Trends</a>
+                <a href="#calculadora-cita" class="hover:text-aura-terracotta transition-colors">Cotizador & Cita</a>
+            </nav>
+
+            <!-- Controlador de Audio ASMR & Ambiente -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 bg-aura-blush/80 px-3 py-2 rounded-full border border-aura-rose/50">
+                    <button id="audio-toggle-btn" onclick="toggleAmbientAudio()" class="flex items-center gap-2 text-xs font-semibold text-aura-plum hover:text-aura-terracotta transition-colors" title="Activar música Lounge & sonidos ASMR">
+                        <span id="audio-icon" class="w-6 h-6 rounded-full bg-aura-plum text-white flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </span>
+                        <span class="hidden sm:inline" id="audio-label">ASMR Lounge: OFF</span>
+                    </button>
+                    <!-- Visualizador de ondas de audio -->
+                    <div id="audio-bars" class="flex items-end gap-0.5 h-3.5 w-5 opacity-40">
+                        <span class="w-1 bg-aura-terracotta h-1.5 rounded-full transition-all duration-150"></span>
+                        <span class="w-1 bg-aura-plum h-3 rounded-full transition-all duration-150"></span>
+                        <span class="w-1 bg-aura-terracotta h-2 rounded-full transition-all duration-150"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION: Ilustraciones flotantes & Acceso directo -->
+    <section class="relative pt-10 pb-20 lg:pt-16 lg:pb-28 overflow-hidden">
+        <!-- Elementos decorativos SVG de fondo -->
+        <div class="absolute top-10 left-5 w-72 h-72 bg-aura-rose/30 rounded-full blur-3xl -z-10 animate-pulse-slow"></div>
+        <div class="absolute bottom-10 right-5 w-96 h-96 bg-aura-terracotta/20 rounded-full blur-3xl -z-10"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <!-- Columna de Texto -->
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-aura-rose/60 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-aura-terracotta animate-ping"></span>
+                        <span class="text-xs font-semibold tracking-wider uppercase text-aura-plum">Experiencia Sensorial Interactiva 2026</span>
+                    </div>
+                    
+                    <h1 class="font-serif text-5xl sm:text-6xl lg:text-7xl font-bold text-aura-plum leading-[1.05]">
+                        Esculpe tu arte en <span class="italic text-aura-terracotta font-normal">cada detalle</span>
+                    </h1>
+                    
+                    <p class="text-base sm:text-lg text-aura-plum/75 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                        Bienvenido al primer atelier digital ultra manipulable. Diseña cada uña de forma individual, experimenta con efectos cromados, cristales 3D, videos en alta definición y sonidos ASMR de salón.
+                    </p>
+
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#atelier-studio" onclick="playSound('pop')" class="px-8 py-4 rounded-2xl bg-aura-plum text-white font-semibold text-sm shadow-xl shadow-aura-plum/20 hover:bg-aura-terracotta transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+                            <span>Abrir Simulador 3D</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </a>
+                        <button onclick="triggerRandomManicure()" class="px-6 py-4 rounded-2xl bg-white text-aura-plum border border-aura-rose font-semibold text-sm hover:bg-aura-blush transition-all flex items-center gap-2 shadow-sm">
+                            <span>✨ Sorpréndeme (Diseño Aleatorio)</span>
+                        </button>
+                    </div>
+
+                    <!-- Mini-estadísticas ilustradas -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-aura-rose/40 max-w-md mx-auto lg:mx-0">
+                        <div>
+                            <p class="font-serif text-2xl font-bold text-aura-plum">100%</p>
+                            <p class="text-xs text-aura-plum/60">Personalizable dedo a dedo</p>
+                        </div>
+                        <div>
+                            <p class="font-serif text-2xl font-bold text-aura-plum">+45</p>
+                            <p class="text-xs text-aura-plum/60">Texturas, dijes e ilustraciones</p>
+                        </div>
+                        <div>
+                            <p class="font-serif text-2xl font-bold text-aura-plum">ASMR</p>
+                            <p class="text-xs text-aura-plum/60">Audio interactivo sintetizado</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna de Ilustración Heroica Interactiva -->
+                <div class="lg:col-span-6 relative">
+                    <div class="relative mx-auto max-w-md">
+                        <!-- Tarjeta flotante de video preview -->
+                        <div class="glass-panel rounded-3xl p-4 shadow-2xl animate-float">
+                            <div class="relative rounded-2xl overflow-hidden aspect-[4/5] bg-aura-plum">
+                                <!-- Canvas animado generativo tipo video macro de nail art -->
+                                <canvas id="hero-macro-canvas" class="w-full h-full object-cover"></canvas>
+                                
+                                <!-- Overlay con controles de video interactivo -->
+                                <div class="absolute inset-0 bg-gradient-to-t from-aura-plum/80 via-transparent to-transparent flex flex-col justify-between p-5">
+                                    <div class="flex justify-between items-center">
+                                        <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-medium">
+                                            ● MACRO LIVE TEXTURE
+                                        </span>
+                                        <button onclick="cycleHeroShader()" class="px-3 py-1.5 rounded-full bg-white text-aura-plum text-xs font-bold shadow hover:scale-105 transition-transform">
+                                            Cambiar Efecto ↻
+                                        </button>
+                                    </div>
+                                    <div class="text-white">
+                                        <p class="text-xs uppercase tracking-widest text-aura-rose font-semibold">Colección Aura Glaze</p>
+                                        <h3 id="hero-shader-title" class="font-serif text-2xl font-semibold">Velvet Rose & Liquid Gold</h3>
+                                        <p class="text-xs text-white/80 mt-1">Toca el lienzo para crear ondas de esmalte magnético</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Badge ilustrado flotante -->
+                        <div class="absolute -bottom-6 -left-6 glass-panel p-4 rounded-2xl shadow-xl flex items-center gap-3 border border-white">
+                            <div class="w-12 h-12 rounded-xl bg-aura-blush flex items-center justify-center text-2xl">💅</div>
+                            <div>
+                                <p class="text-xs font-bold text-aura-plum">Pincel Digital Activo</p>
+                                <p class="text-[11px] text-aura-plum/70">Dibuja directamente sobre las uñas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 1: ATELIER INTERACTIVO ULTRA MANIPULABLE -->
+    <section id="atelier-studio" class="py-16 bg-white/60 border-y border-aura-rose/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-[0.25em] text-aura-terracotta">Estudio de Creación en Tiempo Real</span>
+                <h2 class="font-serif text-4xl sm:text-5xl font-bold text-aura-plum mt-2">Diseñador Virtual de Uñas</h2>
+                <p class="text-sm sm:text-base text-aura-plum/75 mt-3">
+                    Selecciona cada dedo individualmente o aplica estilos a toda la mano. Ajusta el largo milimétrico, cambia la curvatura, pinta a mano alzada sobre la uña y coloca joyas 3D arrastrables.
+                </p>
+            </div>
+
+            <!-- Contenedor Principal del Estudio -->
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- PANEL IZQUIERDO: Lienzo Interactivo de Mano Ilustrada -->
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-4 sm:p-6 relative overflow-hidden">
+                    <!-- Barra superior de herramientas del lienzo -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-aura-rose/30">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase text-aura-plum/60">Dedo Activo:</span>
+                            <span id="active-finger-badge" class="px-3 py-1 rounded-full bg-aura-plum text-white text-xs font-semibold">Índice</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="applyToAllFingers()" class="px-3 py-1.5 rounded-xl bg-aura-blush hover:bg-aura-rose/50 text-aura-plum text-xs font-semibold transition-colors">
+                                Clonar en los 5 dedos
+                            </button>
+                            <button onclick="clearNailArtCanvas()" class="px-3 py-1.5 rounded-xl bg-white border border-aura-rose/50 hover:bg-red-50 text-aura-plum text-xs font-semibold transition-colors">
+                                Limpiar Arte
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Selector Rápido de Dedos -->
+                    <div class="grid grid-cols-5 gap-2 mb-4">
+                        <button onclick="selectFinger(0)" id="finger-tab-0" class="finger-tab py-2 px-1 rounded-xl text-xs font-semibold border transition-all bg-white border-aura-rose/40 text-aura-plum">Pulgar</button>
+                        <button onclick="selectFinger(1)" id="finger-tab-1" class="finger-tab py-2 px-1 rounded-xl text-xs font-semibold border transition-all bg-aura-plum text-white border-aura-plum shadow-md">Índice</button>
+                        <button onclick="selectFinger(2)" id="finger-tab-2" class="finger-tab py-2 px-1 rounded-xl text-xs font-semibold border transition-all bg-white border-aura-rose/40 text-aura-plum">Medio</button>
+                        <button onclick="selectFinger(3)" id="finger-tab-3" class="finger-tab py-2 px-1 rounded-xl text-xs font-semibold border transition-all bg-white border-aura-rose/40 text-aura-plum">Anular</button>
+                        <button onclick="selectFinger(4)" id="finger-tab-4" class="finger-tab py-2 px-1 rounded-xl text-xs font-semibold border transition-all bg-white border-aura-rose/40 text-aura-plum">Meñique</button>
+                    </div>
+
+                    <!-- ESCENARIO INTERACTIVO DE LA MANO (SVG + Canvas de dibujo libre + Dijes arrastrables) -->
+                    <div id="hand-stage" class="relative w-full aspect-[4/3] sm:aspect-[16/11] rounded-2xl bg-gradient-to-b from-[#F9ECE8] to-[#F0D6CE] border border-white shadow-inner overflow-hidden select-none touch-none">
+                        
+                        <!-- Ilustración de fondo ambiental (Destellos y luz de salón) -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-40" viewBox="0 0 800 550">
+                            <defs>
+                                <radialGradient id="salonGlow" cx="50%" cy="40%" r="60%">
+                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+                                    <stop offset="100%" stop-color="#E8B4B8" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                            <circle cx="400" cy="240" r="320" fill="url(#salonGlow)"/>
+                            <!-- Líneas artísticas decorativas -->
+                            <path d="M50,480 Q400,380 750,480" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 6"/>
+                        </svg>
+
+                        <!-- Selector de Tono de Piel en esquina -->
+                        <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5 bg-white/85 backdrop-blur-md px-2.5 py-1.5 rounded-full shadow-sm">
+                            <span class="text-[10px] font-bold text-aura-plum/70 mr-1">Piel:</span>
+                            <button onclick="setSkinTone('#FDE2D2', '#E8BFA8')" class="w-4 h-4 rounded-full bg-[#FDE2D2] border border-black/20 hover:scale-125 transition-transform" title="Porcelana"></button>
+                            <button onclick="setSkinTone('#F1C2A3', '#D49B79')" class="w-4 h-4 rounded-full bg-[#F1C2A3] border border-black/20 hover:scale-125 transition-transform" title="Cálido"></button>
+                            <button onclick="setSkinTone('#D89B74', '#B57650')" class="w-4 h-4 rounded-full bg-[#D89B74] border border-black/20 hover:scale-125 transition-transform" title="Canela"></button>
+                            <button onclick="setSkinTone('#9E6240', '#784427')" class="w-4 h-4 rounded-full bg-[#9E6240] border border-black/20 hover:scale-125 transition-transform" title="Moka"></button>
+                            <button onclick="setSkinTone('#5C3522', '#3D2012')" class="w-4 h-4 rounded-full bg-[#5C3522] border border-black/20 hover:scale-125 transition-transform" title="Ébano"></button>
+                        </div>
+
+                        <!-- Indicador de Modo Pincel / Arrastrar -->
+                        <div class="absolute top-3 right-3 z-20 flex items-center gap-1 bg-white/85 backdrop-blur-md p-1 rounded-full shadow-sm">
+                            <button id="mode-select-btn" onclick="setInteractionMode('select')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-aura-plum text-white transition-all">
+                                👆 Seleccionar / Dijes
+                            </button>
+                            <button id="mode-paint-btn" onclick="setInteractionMode('paint')" class="px-2.5 py-1 rounded-full text-[11px] font-bold text-aura-plum hover:bg-aura-blush transition-all">
+                                🖌️ Pintar Uña
+                            </button>
+                        </div>
+
+                        <!-- ILUSTRACIÓN VECTORIAL MANIPULABLE DE LA MANO Y LAS 5 UÑAS -->
+                        <svg id="interactive-hand-svg" viewBox="0 0 800 560" class="w-full h-full relative z-10">
+                            <defs>
+                                <!-- Sombra realista bajo las uñas -->
+                                <filter id="nailDropShadow" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#2D1E2F" flood-opacity="0.22"/>
+                                </filter>
+                                <!-- Brillo especular Glossy -->
+                                <linearGradient id="glossOverlay" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.75"/>
+                                    <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.15"/>
+                                    <stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+                                    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+                                </linearGradient>
+                                <!-- Efecto Chrome metálico -->
+                                <linearGradient id="chromeOverlay" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+                                    <stop offset="50%" stop-color="#000000" stop-opacity="0.15"/>
+                                    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Palma y dedos ilustrados -->
+                            <g id="hand-skin-group" fill="#F1C2A3" stroke="#D49B79" stroke-width="2.5">
+                                <!-- Palma estilizada -->
+                                <path d="M235,560 L230,380 C225,330 250,295 280,290 L520,290 C555,295 585,335 580,390 L565,560 Z" />
+                                <!-- Dedo Pulgar (0) -->
+                                <g transform="translate(185, 375) rotate(-32)">
+                                    <rect x="-26" y="-85" width="52" height="145" rx="26" />
+                                    <path d="M-14,-25 Q0,-20 14,-25" fill="none" stroke-opacity="0.4" stroke-width="2"/>
+                                </g>
+                                <!-- Dedo Índice (1) -->
+                                <g transform="translate(290, 260) rotate(-8)">
+                                    <rect x="-23" y="-115" width="46" height="175" rx="23" />
+                                    <path d="M-12,-35 Q0,-30 12,-35" fill="none" stroke-opacity="0.4" stroke-width="2"/>
+                                    <path d="M-10,15 Q0,20 10,15" fill="none" stroke-opacity="0.4" stroke-width="2"/>
+                                </g>
+                                <!-- Dedo Medio (2) -->
+                                <g transform="translate(395, 240) rotate(0)">
+                                    <rect x="-24" y="-130" width="48" height="190" rx="24" />
+                                    <path d="M-12,-45 Q0,-40 12,-45" fill="none" stroke-opacity="0.4" stroke-width="2"/>
+                                    <path d="M-10,10 Q0,15 10,10" fill="none" stroke-opacity="0.4" stroke-width="2"/>
+                                </g>
+                                <!-- Dedo Anular (3) -->
+                                <g transform="translate(495, 258) rotate(7)">
+                                    <rect x="-22" y="-115" width="44" height="175" rx="22" />
+                                    <path d="M-11,-35 Q0,-30 11,-35" fill="none" stroke-opacity="0.4" stroke-width="2"/>
+                                </g>
+                                <!-- Dedo Meñique (4) -->
+                                <g transform="translate(585, 295) rotate(15)">
+                                    <rect x="-19" y="-95" width="38" height="150" rx="19" />
+                                    <path d="M-9,-25 Q0,-20 9,-25" fill="none" stroke-opacity="0.4" stroke-width="2"/>
+                                </g>
+                            </g>
+
+                            <!-- CONTENEDOR DINÁMICO DE LAS 5 UÑAS ESCULPIDAS (Renderizado vía JS) -->
+                            <g id="nails-layer"></g>
+                        </svg>
+
+                        <!-- Canvas transparente superpuesto para pintar a mano alzada sobre las uñas -->
+                        <canvas id="freehand-nail-canvas" class="absolute inset-0 w-full h-full z-15 pointer-events-none"></canvas>
+
+                        <!-- Capa de Dijes / Stickers 3D Arrastrables -->
+                        <div id="charms-layer" class="absolute inset-0 z-20 pointer-events-none"></div>
+
+                        <!-- Barra inferior de ayuda dentro del lienzo -->
+                        <div class="absolute bottom-3 inset-x-3 z-20 flex items-center justify-between text-[11px] text-aura-plum/80 bg-white/80 backdrop-blur-md px-3.5 py-2 rounded-xl">
+                            <span id="stage-hint">💡 Haz clic en cualquier uña para editarla o arrastra dijes 3D sobre ella.</span>
+                            <span class="font-bold" id="nail-specs-readout">Almendra • 18mm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL DERECHO: Controles Ultra Manipulables -->
+                <div class="lg:col-span-5 space-y-5">
+                    
+                    <!-- 1. Forma y Largo de la Uña -->
+                    <div class="glass-panel rounded-3xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-serif text-xl font-bold text-aura-plum">1. Esculpido & Arquitectura</h3>
+                            <span class="text-xs font-semibold text-aura-terracotta" id="length-label">Largo: Medio (18mm)</span>
+                        </div>
+
+                        <!-- Selector de Forma con iconos SVG -->
+                        <div class="grid grid-cols-5 gap-2">
+                            <button onclick="setNailShape('almond')" data-shape="almond" class="shape-btn flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 border-aura-plum bg-aura-blush/50 transition-all">
+                                <svg class="w-5 h-7" viewBox="0 0 24 36"><path d="M12 2 C6 10 4 20 4 32 L20 32 C20 20 18 10 12 2 Z" fill="#E8B4B8" stroke="#2D1E2F" stroke-width="1.5"/></svg>
+                                <span class="text-[10px] font-bold">Almendra</span>
+                            </button>
+                            <button onclick="setNailShape('coffin')" data-shape="coffin" class="shape-btn flex flex-col items-center gap-1.5 p-2 rounded-xl border border-aura-rose/40 bg-white hover:bg-aura-blush/30 transition-all">
+                                <svg class="w-5 h-7" viewBox="0 0 24 36"><path d="M8 3 L16 3 L20 32 L4 32 Z" fill="#E8B4B8" stroke="#2D1E2F" stroke-width="1.5"/></svg>
+                                <span class="text-[10px] font-bold">Coffin</span>
+                            </button>
+                            <button onclick="setNailShape('stiletto')" data-shape="stiletto" class="shape-btn flex flex-col items-center gap-1.5 p-2 rounded-xl border border-aura-rose/40 bg-white hover:bg-aura-blush/30 transition-all">
+                                <svg class="w-5 h-7" viewBox="0 0 24 36"><path d="M12 1 L20 32 L4 32 Z" fill="#E8B4B8" stroke="#2D1E2F" stroke-width="1.5"/></svg>
+                                <span class="text-[10px] font-bold">Stiletto</span>
+                            </button>
+                            <button onclick="setNailShape('square')" data-shape="square" class="shape-btn flex flex-col items-center gap-1.5 p-2 rounded-xl border border-aura-rose/40 bg-white hover:bg-aura-blush/30 transition-all">
+                                <svg class="w-5 h-7" viewBox="0 0 24 36"><rect x="4" y="4" width="16" height="28" rx="2" fill="#E8B4B8" stroke="#2D1E2F" stroke-width="1.5"/></svg>
+                                <span class="text-[10px] font-bold">Cuadrada</span>
+                            </button>
+                            <button onclick="setNailShape('oval')" data-shape="oval" class="shape-btn flex flex-col items-center gap-1.5 p-2 rounded-xl border border-aura-rose/40 bg-white hover:bg-aura-blush/30 transition-all">
+                                <svg class="w-5 h-7" viewBox="0 0 24 36"><rect x="4" y="4" width="16" height="28" rx="8" fill="#E8B4B8" stroke="#2D1E2F" stroke-width="1.5"/></svg>
+                                <span class="text-[10px] font-bold">Ovalada</span>
+                            </button>
+                        </div>
+
+                        <!-- Slider de Largo -->
+                        <div>
+                            <div class="flex justify-between text-xs text-aura-plum/70 mb-1">
+                                <span>Natural (Corto)</span>
+                                <span>XXL Runway</span>
+                            </div>
+                            <input type="range" id="nail-length-slider" min="0.75" max="1.65" step="0.05" value="1.15" oninput="updateNailLength(this.value)" class="w-full">
+                        </div>
+                    </div>
+
+                    <!-- 2. Color, Patrón y Acabado -->
+                    <div class="glass-panel rounded-3xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-serif text-xl font-bold text-aura-plum">2. Esmalte, Diseño & Acabado</h3>
+                            <!-- Selector de color personalizado -->
+                            <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer bg-white px-2.5 py-1 rounded-full border border-aura-rose/50">
+                                <span>Tono libre</span>
+                                <input type="color" id="custom-color-picker" value="#E8B4B8" oninput="setNailColor(this.value)" class="w-5 h-5 rounded-full border-0 p-0 cursor-pointer bg-transparent">
+                            </label>
+                        </div>
+
+                        <!-- Paleta Curada de Esmaltes -->
+                        <div class="flex flex-wrap gap-2.5">
+                            <button onclick="setNailColor('#F7D6D0')" class="w-8 h-8 rounded-full bg-[#F7D6D0] border-2 border-white shadow hover:scale-110 transition-transform" title="Milky Rose"></button>
+                            <button onclick="setNailColor('#C87D75')" class="w-8 h-8 rounded-full bg-[#C87D75] border-2 border-white shadow hover:scale-110 transition-transform" title="Terracotta Silk"></button>
+                            <button onclick="setNailColor('#8B1E3F')" class="w-8 h-8 rounded-full bg-[#8B1E3F] border-2 border-white shadow hover:scale-110 transition-transform" title="Cherry Noir"></button>
+                            <button onclick="setNailColor('#2D1E2F')" class="w-8 h-8 rounded-full bg-[#2D1E2F] border-2 border-white shadow hover:scale-110 transition-transform" title="Obsidian Plum"></button>
+                            <button onclick="setNailColor('#D4AF37')" class="w-8 h-8 rounded-full bg-[#D4AF37] border-2 border-white shadow hover:scale-110 transition-transform" title="24K Liquid Gold"></button>
+                            <button onclick="setNailColor('#A3C4BC')" class="w-8 h-8 rounded-full bg-[#A3C4BC] border-2 border-white shadow hover:scale-110 transition-transform" title="Matcha Mist"></button>
+                            <button onclick="setNailColor('#B8B8FF')" class="w-8 h-8 rounded-full bg-[#B8B8FF] border-2 border-white shadow hover:scale-110 transition-transform" title="Lavender Aura"></button>
+                            <button onclick="setNailColor('#FFFFFF')" class="w-8 h-8 rounded-full bg-white border border-gray-200 shadow hover:scale-110 transition-transform" title="Pure Glaze"></button>
+                        </div>
+
+                        <!-- Patrones Artísticos Pre-ilustrados -->
+                        <div>
+                            <span class="text-xs font-bold text-aura-plum/70 block mb-2">Ilustración Base en Uña:</span>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button onclick="setNailPattern('solid')" class="py-2 px-2 rounded-xl bg-white border border-aura-rose/50 text-xs font-semibold hover:bg-aura-blush transition-colors">Liso</button>
+                                <button onclick="setNailPattern('french')" class="py-2 px-2 rounded-xl bg-white border border-aura-rose/50 text-xs font-semibold hover:bg-aura-blush transition-colors">French Tip</button>
+                                <button onclick="setNailPattern('aura')" class="py-2 px-2 rounded-xl bg-white border border-aura-rose/50 text-xs font-semibold hover:bg-aura-blush transition-colors">Aura Blush</button>
+                                <button onclick="setNailPattern('marble')" class="py-2 px-2 rounded-xl bg-white border border-aura-rose/50 text-xs font-semibold hover:bg-aura-blush transition-colors">Mármol Oro</button>
+                            </div>
+                        </div>
+
+                        <!-- Acabado Top Coat -->
+                        <div>
+                            <span class="text-xs font-bold text-aura-plum/70 block mb-2">Efecto Top Coat:</span>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button onclick="setNailFinish('glossy')" class="py-2 px-2 rounded-xl bg-aura-plum text-white text-xs font-semibold transition-all">✨ Glossy</button>
+                                <button onclick="setNailFinish('matte')" class="py-2 px-2 rounded-xl bg-white border border-aura-rose/50 text-xs font-semibold hover:bg-aura-blush transition-all">☁️ Matte</button>
+                                <button onclick="setNailFinish('chrome')" class="py-2 px-2 rounded-xl bg-white border border-aura-rose/50 text-xs font-semibold hover:bg-aura-blush transition-all">🪞 Chrome</button>
+                                <button onclick="setNailFinish('holo')" class="py-2 px-2 rounded-xl bg-white border border-aura-rose/50 text-xs font-semibold hover:bg-aura-blush transition-all">🌈 Holo</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Dijes 3D Arrastrables y Pincel -->
+                    <div class="glass-panel rounded-3xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-serif text-xl font-bold text-aura-plum">3. Joyería 3D & Nail Art</h3>
+                            <span class="text-[11px] text-aura-plum/60">Haz clic para añadir y arrastra</span>
+                        </div>
+                        <div class="grid grid-cols-6 gap-2">
+                            <button onclick="spawnCharm('💎')" class="h-11 rounded-xl bg-white border border-aura-rose/40 text-xl hover:scale-110 transition-transform shadow-sm" title="Cristal Swarovski">💎</button>
+                            <button onclick="spawnCharm('🦋')" class="h-11 rounded-xl bg-white border border-aura-rose/40 text-xl hover:scale-110 transition-transform shadow-sm" title="Mariposa 3D">🦋</button>
+                            <button onclick="spawnCharm('🌸')" class="h-11 rounded-xl bg-white border border-aura-rose/40 text-xl hover:scale-110 transition-transform shadow-sm" title="Flor Acrílica">🌸</button>
+                            <button onclick="spawnCharm('✨')" class="h-11 rounded-xl bg-white border border-aura-rose/40 text-xl hover:scale-110 transition-transform shadow-sm" title="Destello Dorado">✨</button>
+                            <button onclick="spawnCharm('🍒')" class="h-11 rounded-xl bg-white border border-aura-rose/40 text-xl hover:scale-110 transition-transform shadow-sm" title="Cherry Charm">🍒</button>
+                            <button onclick="spawnCharm('🤍')" class="h-11 rounded-xl bg-white border border-aura-rose/40 text-xl hover:scale-110 transition-transform shadow-sm" title="Perla Nacárada">🤍</button>
+                        </div>
+
+                        <!-- Opciones rápidas de pincel cuando se dibuja -->
+                        <div class="pt-2 border-t border-aura-rose/30 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-semibold text-aura-plum">Color Pincel:</span>
+                                <input type="color" id="brush-color" value="#D4AF37" class="w-6 h-6 rounded cursor-pointer">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-semibold text-aura-plum">Grosor:</span>
+                                <input type="range" id="brush-size" min="2" max="14" value="4" class="w-20">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 2: GALERÍA DE VIDEO REELS INTERACTIVOS (Generados por Canvas + Controles Reales) -->
+    <section id="visual-reels" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-[0.25em] text-aura-terracotta">Lookbook en Movimiento</span>
+                    <h2 class="font-serif text-4xl sm:text-5xl font-bold text-aura-plum mt-2">Videos & Texturas en Vivo</h2>
+                </div>
+                <p class="text-sm text-aura-plum/75 max-w-md">
+                    Explora nuestras técnicas estrella en movimiento. Pasa el cursor o toca cada video para activar el sonido ASMR de aplicación y cambiar la iluminación en tiempo real.
+                </p>
+            </div>
+
+            <!-- Grid de 3 Videos Interactivos HD -->
+            <div class="grid md:grid-cols-3 gap-8">
+                
+                <!-- Video Card 1 -->
+                <div class="group glass-panel rounded-3xl p-3.5 transition-all hover:-translate-y-1.5">
+                    <div class="relative rounded-2xl overflow-hidden aspect-[9/14] bg-aura-plum">
+                        <canvas id="reel-canvas-1" class="w-full h-full object-cover"></canvas>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20 p-5 flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wider">01 • CAT-EYE MAGNÉTICO</span>
+                                <button onclick="toggleReelPlay(1)" id="reel-btn-1" class="w-9 h-9 rounded-full bg-white/90 text-aura-plum flex items-center justify-center shadow hover:scale-110 transition-transform">
+                                    ⏸
+                                </button>
+                            </div>
+                            <div class="text-white space-y-2">
+                                <h3 class="font-serif text-2xl font-semibold">Aurora Boreal Velvet</h3>
+                                <p class="text-xs text-white/80">Pigmento magnético activado con imán de neodimio sobre base ciruela.</p>
+                                <div class="pt-2 flex items-center gap-2">
+                                    <button onclick="loadPresetDesign('velvet')" class="w-full py-2.5 rounded-xl bg-white text-aura-plum text-xs font-bold hover:bg-aura-rose transition-colors">
+                                        Probar en mi mano 💅
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Card 2 -->
+                <div class="group glass-panel rounded-3xl p-3.5 transition-all hover:-translate-y-1.5">
+                    <div class="relative rounded-2xl overflow-hidden aspect-[9/14] bg-aura-plum">
+                        <canvas id="reel-canvas-2" class="w-full h-full object-cover"></canvas>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20 p-5 flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wider">02 • 3D LIQUID CHROME</span>
+                                <button onclick="toggleReelPlay(2)" id="reel-btn-2" class="w-9 h-9 rounded-full bg-white/90 text-aura-plum flex items-center justify-center shadow hover:scale-110 transition-transform">
+                                    ⏸
+                                </button>
+                            </div>
+                            <div class="text-white space-y-2">
+                                <h3 class="font-serif text-2xl font-semibold">Molten Gold Sculpt</h3>
+                                <p class="text-xs text-white/80">Relieves orgánicos esculpidos en gel constructor con polvo espejo 24K.</p>
+                                <div class="pt-2 flex items-center gap-2">
+                                    <button onclick="loadPresetDesign('gold')" class="w-full py-2.5 rounded-xl bg-white text-aura-plum text-xs font-bold hover:bg-aura-rose transition-colors">
+                                        Probar en mi mano 💅
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Card 3 -->
+                <div class="group glass-panel rounded-3xl p-3.5 transition-all hover:-translate-y-1.5">
+                    <div class="relative rounded-2xl overflow-hidden aspect-[9/14] bg-aura-plum">
+                        <canvas id="reel-canvas-3" class="w-full h-full object-cover"></canvas>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20 p-5 flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wider">03 • GLAZED PEARL AURA</span>
+                                <button onclick="toggleReelPlay(3)" id="reel-btn-3" class="w-9 h-9 rounded-full bg-white/90 text-aura-plum flex items-center justify-center shadow hover:scale-110 transition-transform">
+                                    ⏸
+                                </button>
+                            </div>
+                            <div class="text-white space-y-2">
+                                <h3 class="font-serif text-2xl font-semibold">Strawberry Milk Glaze</h3>
+                                <p class="text-xs text-white/80">Difuminado aerógrafo central con brillo perlado ultra cristalino.</p>
+                                <div class="pt-2 flex items-center gap-2">
+                                    <button onclick="loadPresetDesign('aura')" class="w-full py-2.5 rounded-xl bg-white text-aura-plum text-xs font-bold hover:bg-aura-rose transition-colors">
+                                        Probar en mi mano 💅
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 3: GALERÍA DE ILUSTRACIONES ARTÍSTICAS & MESA DE SONIDOS ASMR -->
+    <section id="ilustraciones-arte" class="py-20 bg-aura-blush/50 border-y border-aura-rose/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-xs font-bold uppercase tracking-[0.25em] text-aura-terracotta">Ilustraciones Originales & Sensorialidad</span>
+                <h2 class="font-serif text-4xl sm:text-5xl font-bold text-aura-plum mt-2">Colección Ilustrada & Estudio ASMR</h2>
+                <p class="text-sm sm:text-base text-aura-plum/75 mt-3">
+                    Explora nuestras ilustraciones editoriales de alta costura para uñas y activa nuestra consola de sonidos táctiles de salón.
+                </p>
+            </div>
+
+            <!-- Grid de Ilustraciones Vectoriales Detalladas -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
+                
+                <!-- Ilustración 1: Botanical Press-On -->
+                <div class="glass-panel rounded-3xl p-5 flex flex-col justify-between group hover:shadow-xl transition-all">
+                    <div class="aspect-square rounded-2xl bg-gradient-to-br from-[#FDF8F5] to-[#F3D8D0] p-4 flex items-center justify-center overflow-hidden">
+                        <svg viewBox="0 0 200 200" class="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                            <!-- Frasco de esmalte ilustrado -->
+                            <rect x="78" y="25" width="44" height="45" rx="6" fill="#2D1E2F"/>
+                            <rect x="85" y="18" width="30" height="10" rx="3" fill="#D4AF37"/>
+                            <path d="M55,85 C55,72 68,68 100,68 C132,68 145,72 145,85 L152,165 C152,178 140,185 100,185 C60,185 48,178 48,165 Z" fill="#E8B4B8" stroke="#2D1E2F" stroke-width="2.5"/>
+                            <path d="M62,92 L66,162" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+                            <!-- Flores ilustradas -->
+                            <circle cx="115" cy="135" r="14" fill="#FFFFFF" opacity="0.85"/>
+                            <circle cx="115" cy="135" r="5" fill="#D4AF37"/>
+                            <path d="M90,155 Q105,140 125,155" fill="none" stroke="#2D1E2F" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="pt-4">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-aura-terracotta">Ilustración I</span>
+                        <h3 class="font-serif text-xl font-bold text-aura-plum">Botanical Elixir</h3>
+                        <p class="text-xs text-aura-plum/70 mt-1">Fórmulas veganas enriquecidas con aceite de rosa mosqueta y vitamina E.</p>
+                    </div>
+                </div>
+
+                <!-- Ilustración 2: Esculpido Soft Gel -->
+                <div class="glass-panel rounded-3xl p-5 flex flex-col justify-between group hover:shadow-xl transition-all">
+                    <div class="aspect-square rounded-2xl bg-gradient-to-br from-[#2D1E2F] to-[#4A2E4D] p-4 flex items-center justify-center overflow-hidden">
+                        <svg viewBox="0 0 200 200" class="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                            <!-- Mano artística lineal con uñas doradas -->
+                            <path d="M70,190 L70,120 C70,95 85,85 100,85 C115,85 130,95 130,120 L130,190" fill="none" stroke="#F7E6E1" stroke-width="2.5"/>
+                            <!-- Uña central protagonista -->
+                            <path d="M100,25 C86,45 84,70 84,92 L116,92 C116,70 114,45 100,25 Z" fill="#D4AF37" stroke="#FFFFFF" stroke-width="2"/>
+                            <!-- Destellos estelares -->
+                            <path d="M45,55 L50,65 L60,70 L50,75 L45,85 L40,75 L30,70 L40,65 Z" fill="#E8B4B8"/>
+                            <path d="M155,40 L158,47 L165,50 L158,53 L155,60 L152,53 L145,50 L152,47 Z" fill="#FFFFFF"/>
+                            <circle cx="100" cy="62" r="4" fill="#2D1E2F"/>
+                        </svg>
+                    </div>
+                    <div class="pt-4">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-aura-terracotta">Ilustración II</span>
+                        <h3 class="font-serif text-xl font-bold text-aura-plum">Arquitectura Soft-Gel</h3>
+                        <p class="text-xs text-aura-plum/70 mt-1">Extensiones ultraligeras con curvatura C perfecta y cero daño a la uña natural.</p>
+                    </div>
+                </div>
+
+                <!-- Ilustración 3: Pincel Liner Micro-Detalle -->
+                <div class="glass-panel rounded-3xl p-5 flex flex-col justify-between group hover:shadow-xl transition-all">
+                    <div class="aspect-square rounded-2xl bg-gradient-to-br from-[#FDF8F5] to-[#E8D5C4] p-4 flex items-center justify-center overflow-hidden">
+                        <svg viewBox="0 0 200 200" class="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                            <!-- Pincel liner diagonal -->
+                            <g transform="rotate(-35 100 100)">
+                                <rect x="94" y="15" width="12" height="110" rx="6" fill="#2D1E2F"/>
+                                <rect x="93" y="120" width="14" height="22" fill="#D4AF37"/>
+                                <path d="M96,142 L104,142 L100,178 Z" fill="#C87D75"/>
+                            </g>
+                            <!-- Trazo caligráfico -->
+                            <path d="M35,155 C65,120 95,175 135,140 C155,122 165,145 175,135" fill="none" stroke="#C87D75" stroke-width="3.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="pt-4">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-aura-terracotta">Ilustración III</span>
+                        <h3 class="font-serif text-xl font-bold text-aura-plum">Micro-Pincel 000</h3>
+                        <p class="text-xs text-aura-plum/70 mt-1">Trazos a mano alzada con pigmentos japoneses de alta densidad.</p>
+                    </div>
+                </div>
+
+                <!-- Ilustración 4: Lámpara UV LED -->
+                <div class="glass-panel rounded-3xl p-5 flex flex-col justify-between group hover:shadow-xl transition-all">
+                    <div class="aspect-square rounded-2xl bg-gradient-to-br from-[#F3D8D0] to-[#E8B4B8] p-4 flex items-center justify-center overflow-hidden">
+                        <svg viewBox="0 0 200 200" class="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                            <!-- Domo lámpara UV -->
+                            <path d="M30,145 C30,80 170,80 170,145 Z" fill="#FFFFFF" stroke="#2D1E2F" stroke-width="2.5"/>
+                            <!-- Haz de luz rosa violeta -->
+                            <polygon points="48,145 152,145 138,175 62,175" fill="#B8B8FF" opacity="0.65"/>
+                            <!-- Corazón indicador -->
+                            <circle cx="100" cy="112" r="10" fill="#E8B4B8"/>
+                            <text x="100" y="116" text-anchor="middle" font-size="10" font-weight="bold" fill="#2D1E2F">60s</text>
+                        </svg>
+                    </div>
+                    <div class="pt-4">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-aura-terracotta">Ilustración IV</span>
+                        <h3 class="font-serif text-xl font-bold text-aura-plum">Curado Inteligente</h3>
+                        <p class="text-xs text-aura-plum/70 mt-1">Tecnología dual de baja temperatura para un sellado cristalino duradero.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- CONSOLA INTERACTIVA DE SONIDOS ASMR DE SALÓN -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-white">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-1 max-w-md">
+                        <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-aura-terracotta">
+                            <span>🎧 Sintetizador Táctil ASMR</span>
+                        </div>
+                        <h3 class="font-serif text-3xl font-bold text-aura-plum">Sonidos de Atelier en Vivo</h3>
+                        <p class="text-xs sm:text-sm text-aura-plum/75">
+                            Toca cada pad sensorial para escuchar los sonidos relajantes de una sesión real generados en tiempo real.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
+                        <button onclick="playASMRPad('tapping')" class="p-4 rounded-2xl bg-white hover:bg-aura-plum hover:text-white border border-aura-rose/50 transition-all text-left group shadow-sm active:scale-95">
+                            <span class="text-2xl block mb-2">💅</span>
+                            <span class="font-bold text-xs block">Nail Tapping</span>
+                            <span class="text-[10px] opacity-65">Clic acrílico suave</span>
+                        </button>
+                        <button onclick="playASMRPad('brush')" class="p-4 rounded-2xl bg-white hover:bg-aura-plum hover:text-white border border-aura-rose/50 transition-all text-left group shadow-sm active:scale-95">
+                            <span class="text-2xl block mb-2">🖌️</span>
+                            <span class="font-bold text-xs block">Pincel Gel</span>
+                            <span class="text-[10px] opacity-65">Deslizamiento sedoso</span>
+                        </button>
+                        <button onclick="playASMRPad('file')" class="p-4 rounded-2xl bg-white hover:bg-aura-plum hover:text-white border border-aura-rose/50 transition-all text-left group shadow-sm active:scale-95">
+                            <span class="text-2xl block mb-2">✨</span>
+                            <span class="font-bold text-xs block">Lima Suave</span>
+                            <span class="text-[10px] opacity-65">Pulido rítmico</span>
+                        </button>
+                        <button onclick="playASMRPad('chime')" class="p-4 rounded-2xl bg-white hover:bg-aura-plum hover:text-white border border-aura-rose/50 transition-all text-left group shadow-sm active:scale-95">
+                            <span class="text-2xl block mb-2">🔔</span>
+                            <span class="font-bold text-xs block">Lámpara UV</span>
+                            <span class="text-[10px] opacity-65">Campana de curado</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 4: COTIZADOR DINÁMICO Y RESERVA DE CITA -->
+    <section id="calculadora-cita" class="py-20">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-white shadow-2xl">
+                <div class="grid md:grid-cols-12 gap-8 items-center">
+                    
+                    <div class="md:col-span-7 space-y-5">
+                        <span class="text-xs font-bold uppercase tracking-[0.25em] text-aura-terracotta">Cotización Automática</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-aura-plum">Lleva tu diseño virtual a la realidad</h2>
+                        <p class="text-sm text-aura-plum/75">
+                            Calculamos el presupuesto y tiempo estimado de sesión según el largo, acabado y cantidad de dijes 3D que configuraste en el simulador.
+                        </p>
+
+                        <!-- Resumen en vivo del diseño actual -->
+                        <div class="p-4 rounded-2xl bg-aura-cream border border-aura-rose/50 space-y-2 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-aura-plum/70">Set Base & Arquitectura:</span>
+                                <span id="quote-base-desc" class="font-bold text-aura-plum">Soft-Gel Almendra (18mm)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-aura-plum/70">Acabados & Arte:</span>
+                                <span id="quote-art-desc" class="font-bold text-aura-plum">Glossy + Diseño Personalizado</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-aura-plum/70">Joyería 3D Añadida:</span>
+                                <span id="quote-charms-count" class="font-bold text-aura-plum">0 cristales/dijes</span>
+                            </div>
+                            <div class="pt-2 border-t border-aura-rose/40 flex justify-between items-center text-base">
+                                <span class="font-serif font-bold text-aura-plum">Total Estimado:</span>
+                                <span id="quote-total-price" class="font-serif text-2xl font-bold text-aura-terracotta">$650 MXN</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulario rápido de reserva -->
+                    <div class="md:col-span-5 bg-white p-6 rounded-2xl border border-aura-rose/40 space-y-4 shadow-sm">
+                        <h3 class="font-serif text-xl font-bold text-aura-plum">Agendar en Atelier</h3>
+                        <div>
+                            <label class="text-xs font-semibold text-aura-plum/80 block mb-1">Tu Nombre</label>
+                            <input type="text" id="client-name" placeholder="Ej. Sofía Valdés" class="w-full px-3.5 py-2.5 rounded-xl bg-aura-cream border border-aura-rose/50 text-sm focus:outline-none focus:border-aura-plum">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-aura-plum/80 block mb-1">Fecha Preferida</label>
+                            <input type="date" id="client-date" class="w-full px-3.5 py-2.5 rounded-xl bg-aura-cream border border-aura-rose/50 text-sm focus:outline-none focus:border-aura-plum">
+                        </div>
+                        <button onclick="bookAppointment()" class="w-full py-3.5 rounded-xl bg-aura-plum text-white font-semibold text-sm hover:bg-aura-terracotta transition-all shadow-lg">
+                            Guardar Diseño & Reservar ✨
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-aura-plum text-white/80 py-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="font-serif text-2xl font-bold text-white">AURA</span>
+                <span class="text-xs text-aura-rose">Nail Atelier & Interactive Studio</span>
+            </div>
+            <p class="text-xs text-white/60 text-center sm:text-right">
+                Diseñado con ilustraciones vectoriales reactivas, video procedural en tiempo real y síntesis de audio ASMR.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT: Motor Interactivo, Renderizado Vectorial, Videos Procedurales y Audio Tone.js -->
+    <script>
+        /* ==========================================================================
+           1. ESTADO GLOBAL DE LA APLICACIÓN (5 Dedos Independientes)
+           ========================================================================== */
+        const fingerNames = ['Pulgar', 'Índice', 'Medio', 'Anular', 'Meñique'];
+        
+        // Posición y rotación base de cada uña dentro del SVG viewBox 800x560
+        const fingerGeometry = [
+            { x: 141, y: 300, angle: -32, baseW: 36, baseH: 48 }, // Pulgar
+            { x: 274, y: 148, angle: -8,  baseW: 34, baseH: 54 }, // Índice
+            { x: 395, y: 112, angle: 0,   baseW: 36, baseH: 58 }, // Medio
+            { x: 509, y: 146, angle: 7,   baseW: 33, baseH: 54 }, // Anular
+            { x: 609, y: 205, angle: 15,  baseW: 28, baseH: 46 }  // Meñique
+        ];
+
+        let state = {
+            activeFinger: 1, // Índice por defecto
+            interactionMode: 'select', // 'select' | 'paint'
+            charmsCount: 0,
+            fingers: [
+                { shape: 'almond', length: 1.15, color: '#E8B4B8', pattern: 'solid',  finish: 'glossy' },
+                { shape: 'almond', length: 1.15, color: '#E8B4B8', pattern: 'french', finish: 'glossy' },
+                { shape: 'almond', length: 1.15, color: '#C87D75', pattern: 'aura',   finish: 'glossy' },
+                { shape: 'almond', length: 1.15, color: '#E8B4B8', pattern: 'marble', finish: 'chrome' },
+                { shape: 'almond', length: 1.15, color: '#E8B4B8', pattern: 'solid',  finish: 'glossy' }
+            ]
+        };
+
+        /* ==========================================================================
+           2. MOTOR DE AUDIO ASMR & AMBIENTE CON TONE.JS (Sin archivos externos)
+           ========================================================================== */
+        let audioInitialized = false;
+        let isAmbientPlaying = false;
+        let ambientLoop = null;
+        let synth, membraneSynth, noiseSynth;
+
+        async function initAudio() {
+            if (audioInitialized) return;
+            await Tone.start();
+            
+            // Sintetizador cristalino para campanas y chimes
+            synth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: 'sine' },
+                envelope: { attack: 0.05, decay: 0.4, sustain: 0.2, release: 1.2 }
+            }).toDestination();
+            synth.volume.value = -12;
+
+            // Sintetizador percusivo suave para "nail tapping"
+            membraneSynth = new Tone.MembraneSynth({
+                pitchDecay: 0.01,
+                octaves: 2,
+                envelope: { attack: 0.001, decay: 0.08, sustain: 0 }
+            }).toDestination();
+            membraneSynth.volume.value = -10;
+
+            // Ruido filtrado para pincel y lima suave
+            const filter = new Tone.Filter(1200, "bandpass").toDestination();
+            noiseSynth = new Tone.NoiseSynth({
+                noise: { type: 'pink' },
+                envelope: { attack: 0.05, decay: 0.25, sustain: 0 }
+            }).connect(filter);
+            noiseSynth.volume.value = -14;
+
+            audioInitialized = true;
+        }
+
+        async function toggleAmbientAudio() {
+            await initAudio();
+            const label = document.getElementById('audio-label');
+            const icon = document.getElementById('audio-icon');
+            const bars = document.getElementById('audio-bars');
+
+            if (!isAmbientPlaying) {
+                isAmbientPlaying = true;
+                label.textContent = "ASMR Lounge: ON";
+                icon.innerHTML = `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+                bars.classList.remove('opacity-40');
+
+                const chords = [
+                    ["C4", "E4", "G4", "B4"],
+                    ["A3", "C4", "E4", "G4"],
+                    ["F3", "A3", "C4", "E4"],
+                    ["G3", "B3", "D4", "F4"]
+                ];
+                let step = 0;
+                Tone.Transport.bpm.value = 72;
+                ambientLoop = new Tone.Loop((time) => {
+                    synth.triggerAttackRelease(chords[step % chords.length], "2n", time);
+                    step++;
+                    // Animar barritas
+                    bars.querySelectorAll('span').forEach(b => {
+                        b.style.height = (Math.floor(Math.random() * 12) + 4) + 'px';
+                    });
+                }, "1m").start(0);
+                Tone.Transport.start();
+                showToast("🎧 Audio Lounge & ASMR activado");
+            } else {
+                isAmbientPlaying = false;
+                label.textContent = "ASMR Lounge: OFF";
+                icon.innerHTML = `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+                bars.classList.add('opacity-40');
+                if (ambientLoop) ambientLoop.stop();
+                Tone.Transport.stop();
+            }
+        }
+
+        async function playSound(type) {
+            if (!audioInitialized) return;
+            if (type === 'pop') membraneSynth.triggerAttackRelease("G5", "32n");
+            if (type === 'chime') synth.triggerAttackRelease(["E5", "B5"], "8n");
+        }
+
+        async function playASMRPad(padType) {
+            await initAudio();
+            if (padType === 'tapping') {
+                membraneSynth.triggerAttackRelease("C6", "32n");
+                setTimeout(() => membraneSynth.triggerAttackRelease("D6", "32n"), 120);
+                setTimeout(() => membraneSynth.triggerAttackRelease("C6", "32n"), 240);
+            } else if (padType === 'brush') {
+                noiseSynth.triggerAttackRelease("8n");
+            } else if (padType === 'file') {
+                noiseSynth.triggerAttackRelease("16n");
+                setTimeout(() => noiseSynth.triggerAttackRelease("16n"), 180);
+            } else if (padType === 'chime') {
+                synth.triggerAttackRelease(["G5", "B5", "D6"], "4n");
+            }
+        }
+
+        /* ==========================================================================
+           3. RENDERIZADO DE LAS 5 UÑAS VECTORIALES MANIPULABLES
+           ========================================================================== */
+        function getNailPath(shape, w, h) {
+            const hw = w / 2;
+            switch (shape) {
+                case 'almond':
+                    return `M 0,${-h} C ${-hw},${-h*0.65} ${-hw},${-h*0.2} ${-hw},0 C ${-hw},${h*0.18} ${hw},${h*0.18} ${hw},0 C ${hw},${-h*0.2} ${hw},${-h*0.65} 0,${-h} Z`;
+                case 'coffin':
+                    return `M ${-hw*0.52},${-h} L ${hw*0.52},${-h} L ${hw},0 C ${hw},${h*0.18} ${-hw},${h*0.18} ${-hw},0 Z`;
+                case 'stiletto':
+                    return `M 0,${-h*1.12} L ${hw},0 C ${hw},${h*0.18} ${-hw},${h*0.18} ${-hw},0 Z`;
+                case 'square':
+                    return `M ${-hw},${-h*0.92} Q ${-hw},${-h} ${-hw*0.85},${-h} L ${hw*0.85},${-h} Q ${hw},${-h} ${hw},${-h*0.92} L ${hw},0 C ${hw},${h*0.18} ${-hw},${h*0.18} ${-hw},0 Z`;
+                case 'oval':
+                default:
+                    return `M ${-hw},${-h*0.55} C ${-hw},${-h*1.08} ${hw},${-h*1.08} ${hw},${-h*0.55} L ${hw},0 C ${hw},${h*0.18} ${-hw},${h*0.18} ${-hw},0 Z`;
+            }
+        }
+
+        function renderNails() {
+            const container = document.getElementById('nails-layer');
+            container.innerHTML = '';
+
+            state.fingers.forEach((f, idx) => {
+                const geo = fingerGeometry[idx];
+                const w = geo.baseW;
+                const h = geo.baseH * f.length;
+                const pathD = getNailPath(f.shape, w, h);
+                const isSelected = idx === state.activeFinger;
+
+                const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                g.setAttribute("transform", `translate(${geo.x}, ${geo.y}) rotate(${geo.angle})`);
+                g.setAttribute("class", `cursor-pointer transition-transform duration-200 finish-${f.finish}`);
+                g.onclick = () => selectFinger(idx);
+
+                // ClipPath único para patrones internos (French, Aura, Mármol)
+                const clipId = `clip-nail-${idx}`;
+                const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+                const clipPath = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
+                clipPath.setAttribute("id", clipId);
+                const clipShape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                clipShape.setAttribute("d", pathD);
+                clipPath.appendChild(clipShape);
+                defs.appendChild(clipPath);
+                g.appendChild(defs);
+
+                // Base de la uña
+                const basePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                basePath.setAttribute("d", pathD);
+                basePath.setAttribute("fill", f.pattern === 'french' ? '#FBEAE7' : f.color);
+                basePath.setAttribute("filter", "url(#nailDropShadow)");
+                basePath.setAttribute("stroke", isSelected ? "#2D1E2F" : "rgba(255,255,255,0.6)");
+                basePath.setAttribute("stroke-width", isSelected ? "2.5" : "1");
+                g.appendChild(basePath);
+
+                // Grupo recortado para patrones
+                const artGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                artGroup.setAttribute("clip-path", `url(#${clipId})`);
+
+                if (f.pattern === 'french') {
+                    const tip = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    tip.setAttribute("d", `M ${-w},${-h} L ${w},${-h} L ${w},${-h*0.72} Q 0,${-h*0.58} ${-w},${-h*0.72} Z`);
+                    tip.setAttribute("fill", f.color);
+                    artGroup.appendChild(tip);
+                } else if (f.pattern === 'aura') {
+                    const auraCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    auraCircle.setAttribute("cx", "0");
+                    auraCircle.setAttribute("cy", `${-h * 0.48}`);
+                    auraCircle.setAttribute("r", `${w * 0.55}`);
+                    auraCircle.setAttribute("fill", "#FF4D8D");
+                    auraCircle.setAttribute("opacity", "0.55");
+                    artGroup.appendChild(auraCircle);
+                } else if (f.pattern === 'marble') {
+                    const vein = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    vein.setAttribute("d", `M ${-w*0.5},${-h*0.85} Q 0,${-h*0.5} ${w*0.45},${-h*0.15} M ${w*0.3},${-h*0.9} Q ${-w*0.2},${-h*0.4} ${-w*0.35},0`);
+                    vein.setAttribute("fill", "none");
+                    vein.setAttribute("stroke", "#D4AF37");
+                    vein.setAttribute("stroke-width", "2.2");
+                    vein.setAttribute("opacity", "0.85");
+                    artGroup.appendChild(vein);
+                }
+
+                // Capa de acabado visual (Glossy / Chrome)
+                if (f.finish === 'glossy' || f.finish === 'holo') {
+                    const gloss = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    gloss.setAttribute("d", `M ${-w*0.26},${-h*0.82} Q ${-w*0.32},${-h*0.45} ${-w*0.22},${-h*0.15}`);
+                    gloss.setAttribute("fill", "none");
+                    gloss.setAttribute("stroke", "#FFFFFF");
+                    gloss.setAttribute("stroke-width", "3.2");
+                    gloss.setAttribute("stroke-linecap", "round");
+                    gloss.setAttribute("opacity", "0.75");
+                    artGroup.appendChild(gloss);
+                } else if (f.finish === 'chrome') {
+                    const chromeRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                    chromeRect.setAttribute("x", -w);
+                    chromeRect.setAttribute("y", -h * 1.2);
+                    chromeRect.setAttribute("width", w * 2);
+                    chromeRect.setAttribute("height", h * 1.5);
+                    chromeRect.setAttribute("fill", "url(#chromeOverlay)");
+                    artGroup.appendChild(chromeRect);
+                }
+
+                g.appendChild(artGroup);
+
+                // Anillo indicador sutil si el dedo está seleccionado
+                if (isSelected) {
+                    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    dot.setAttribute("cx", "0");
+                    dot.setAttribute("cy", "14");
+                    dot.setAttribute("r", "4");
+                    dot.setAttribute("fill", "#2D1E2F");
+                    g.appendChild(dot);
+                }
+
+                container.appendChild(g);
+            });
+
+            updateUIControls();
+            updateQuoteCalculator();
+        }
+
+        /* ==========================================================================
+           4. INTERACCIONES DEL ESTUDIO (Controles, Pincel Libre y Dijes Arrastrables)
+           ========================================================================== */
+        function selectFinger(idx) {
+            state.activeFinger = idx;
+            playSound('pop');
+            renderNails();
+        }
+
+        function updateUIControls() {
+            const current = state.fingers[state.activeFinger];
+            document.getElementById('active-finger-badge').textContent = fingerNames[state.activeFinger];
+
+            // Actualizar tabs de dedos
+            for (let i = 0; i < 5; i++) {
+                const tab = document.getElementById(`finger-tab-${i}`);
+                if (i === state.activeFinger) {
+                    tab.className = "finger-tab py-2 px-1 rounded-xl text-xs font-semibold border transition-all bg-aura-plum text-white border-aura-plum shadow-md";
+                } else {
+                    tab.className = "finger-tab py-2 px-1 rounded-xl text-xs font-semibold border transition-all bg-white border-aura-rose/40 text-aura-plum hover:bg-aura-blush/50";
+                }
+            }
+
+            // Actualizar botones de forma
+            document.querySelectorAll('.shape-btn').forEach(btn => {
+                if (btn.dataset.shape === current.shape) {
+                    btn.className = "shape-btn flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 border-aura-plum bg-aura-blush/50 transition-all";
+                } else {
+                    btn.className = "shape-btn flex flex-col items-center gap-1.5 p-2 rounded-xl border border-aura-rose/40 bg-white hover:bg-aura-blush/30 transition-all";
+                }
+            });
+
+            // Slider y lecturas
+            document.getElementById('nail-length-slider').value = current.length;
+            const mm = Math.round(current.length * 16);
+            document.getElementById('length-label').textContent = `Largo: ${mm}mm`;
+            const shapeNames = { almond: 'Almendra', coffin: 'Coffin', stiletto: 'Stiletto', square: 'Cuadrada', oval: 'Ovalada' };
+            document.getElementById('nail-specs-readout').textContent = `${shapeNames[current.shape]} • ${mm}mm`;
+        }
+
+        function setNailShape(shape) {
+            state.fingers[state.activeFinger].shape = shape;
+            playSound('pop');
+            renderNails();
+        }
+
+        function updateNailLength(val) {
+            state.fingers[state.activeFinger].length = parseFloat(val);
+            renderNails();
+        }
+
+        function setNailColor(hex) {
+            state.fingers[state.activeFinger].color = hex;
+            document.getElementById('custom-color-picker').value = hex;
+            playSound('pop');
+            renderNails();
+        }
+
+        function setNailPattern(pattern) {
+            state.fingers[state.activeFinger].pattern = pattern;
+            playSound('pop');
+            renderNails();
+        }
+
+        function setNailFinish(finish) {
+            state.fingers[state.activeFinger].finish = finish;
+            playSound('chime');
+            renderNails();
+        }
+
+        function applyToAllFingers() {
+            const template = { ...state.fingers[state.activeFinger] };
+            state.fingers = state.fingers.map(() => ({ ...template }));
+            playSound('chime');
+            renderNails();
+            showToast("✨ Diseño clonado en los 5 dedos");
+        }
+
+        function setSkinTone(fill, stroke) {
+            const group = document.getElementById('hand-skin-group');
+            group.setAttribute('fill', fill);
+            group.setAttribute('stroke', stroke);
+            playSound('pop');
+        }
+
+        function triggerRandomManicure() {
+            const shapes = ['almond', 'coffin', 'stiletto', 'square', 'oval'];
+            const colors = ['#E8B4B8', '#C87D75', '#8B1E3F', '#2D1E2F', '#D4AF37', '#A3C4BC', '#B8B8FF'];
+            const patterns = ['solid', 'french', 'aura', 'marble'];
+            const finishes = ['glossy', 'matte', 'chrome', 'holo'];
+
+            const randShape = shapes[Math.floor(Math.random() * shapes.length)];
+            const randLen = (Math.random() * 0.7 + 0.9).toFixed(2);
+            const randColor = colors[Math.floor(Math.random() * colors.length)];
+            const randPattern = patterns[Math.floor(Math.random() * patterns.length)];
+            const randFinish = finishes[Math.floor(Math.random() * finishes.length)];
+
+            state.fingers = state.fingers.map(() => ({
+                shape: randShape,
+                length: parseFloat(randLen),
+                color: randColor,
+                pattern: randPattern,
+                finish: randFinish
+            }));
+            renderNails();
+            playSound('chime');
+            showToast("🎲 Nuevo set exclusivo generado");
+            document.getElementById('atelier-studio').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function loadPresetDesign(preset) {
+            if (preset === 'velvet') {
+                state.fingers = state.fingers.map(() => ({ shape: 'almond', length: 1.25, color: '#5E2346', pattern: 'aura', finish: 'holo' }));
+            } else if (preset === 'gold') {
+                state.fingers = state.fingers.map(() => ({ shape: 'coffin', length: 1.35, color: '#D4AF37', pattern: 'marble', finish: 'chrome' }));
+            } else if (preset === 'aura') {
+                state.fingers = state.fingers.map(() => ({ shape: 'oval', length: 1.1, color: '#F7D6D0', pattern: 'aura', finish: 'glossy' }));
+            }
+            renderNails();
+            playSound('chime');
+            showToast("💅 Look aplicado a tu mano virtual");
+            document.getElementById('atelier-studio').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        /* ==========================================================================
+           5. DIJES 3D ARRASTRABLES (Touch & Mouse) Y PINCEL DE MANO ALZADA
+           ========================================================================== */
+        function spawnCharm(emoji) {
+            const layer = document.getElementById('charms-layer');
+            const geo = fingerGeometry[state.activeFinger];
+            
+            const charm = document.createElement('div');
+            charm.textContent = emoji;
+            charm.className = "absolute text-2xl cursor-grab active:cursor-grabbing select-none drop-shadow-md pointer-events-auto transition-transform hover:scale-125";
+            
+            // Posicionar cerca de la uña activa en porcentajes
+            const leftPct = (geo.x / 800) * 100 - 2;
+            const topPct = ((geo.y - 30) / 560) * 100;
+            charm.style.left = `${leftPct}%`;
+            charm.style.top = `${topPct}%`;
+
+            // Doble clic para eliminar dije
+            charm.ondblclick = () => {
+                charm.remove();
+                state.charmsCount = Math.max(0, state.charmsCount - 1);
+                updateQuoteCalculator();
+                playSound('pop');
+            };
+
+            makeDraggable(charm, layer);
+            layer.appendChild(charm);
+            state.charmsCount++;
+            updateQuoteCalculator();
+            playSound('chime');
+            showToast(`Dije ${emoji} añadido. Arrástralo sobre la uña (doble clic para quitar).`);
+        }
+
+        function makeDraggable(el, container) {
+            let isDragging = false;
+            const onStart = (e) => {
+                isDragging = true;
+                e.stopPropagation();
+            };
+            const onMove = (e) => {
+                if (!isDragging) return;
+                const rect = container.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const x = ((clientX - rect.left) / rect.width) * 100;
+                const y = ((clientY - rect.top) / rect.height) * 100;
+                el.style.left = `${Math.max(2, Math.min(94, x - 2))}%`;
+                el.style.top = `${Math.max(2, Math.min(92, y - 3))}%`;
+            };
+            const onEnd = () => { isDragging = false; };
+
+            el.addEventListener('mousedown', onStart);
+            el.addEventListener('touchstart', onStart, { passive: true });
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('touchmove', onMove, { passive: true });
+            window.addEventListener('mouseup', onEnd);
+            window.addEventListener('touchend', onEnd);
+        }
+
+        // Configuración del Canvas de dibujo libre sobre el escenario
+        const freeCanvas = document.getElementById('freehand-nail-canvas');
+        const freeCtx = freeCanvas.getContext('2d');
+        let isPainting = false;
+
+        function resizeFreeCanvas() {
+            const rect = freeCanvas.parentElement.getBoundingClientRect();
+            freeCanvas.width = rect.width;
+            freeCanvas.height = rect.height;
+        }
+
+        function setInteractionMode(mode) {
+            state.interactionMode = mode;
+            const selBtn = document.getElementById('mode-select-btn');
+            const paintBtn = document.getElementById('mode-paint-btn');
+            const hint = document.getElementById('stage-hint');
+
+            if (mode === 'paint') {
+                freeCanvas.classList.remove('pointer-events-none');
+                freeCanvas.classList.add('cursor-crosshair');
+                paintBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-aura-plum text-white transition-all";
+                selBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-bold text-aura-plum hover:bg-aura-blush transition-all";
+                hint.textContent = "🖌️ Modo Pincel Activo: Traza líneas y detalles libres directamente sobre las uñas.";
+            } else {
+                freeCanvas.classList.add('pointer-events-none');
+                freeCanvas.classList.remove('cursor-crosshair');
+                selBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-aura-plum text-white transition-all";
+                paintBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-bold text-aura-plum hover:bg-aura-blush transition-all";
+                hint.textContent = "💡 Haz clic en cualquier uña para editarla o arrastra dijes 3D sobre ella.";
+            }
+        }
+
+        function getCanvasCoords(e) {
+            const rect = freeCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        freeCanvas.addEventListener('mousedown', (e) => {
+            if (state.interactionMode !== 'paint') return;
+            isPainting = true;
+            const { x, y } = getCanvasCoords(e);
+            freeCtx.beginPath();
+            freeCtx.moveTo(x, y);
+        });
+
+        freeCanvas.addEventListener('mousemove', (e) => {
+            if (!isPainting || state.interactionMode !== 'paint') return;
+            const { x, y } = getCanvasCoords(e);
+            freeCtx.lineTo(x, y);
+            freeCtx.strokeStyle = document.getElementById('brush-color').value;
+            freeCtx.lineWidth = document.getElementById('brush-size').value;
+            freeCtx.lineCap = 'round';
+            freeCtx.stroke();
+        });
+
+        window.addEventListener('mouseup', () => { isPainting = false; });
+
+        freeCanvas.addEventListener('touchstart', (e) => {
+            if (state.interactionMode !== 'paint') return;
+            isPainting = true;
+            const { x, y } = getCanvasCoords(e);
+            freeCtx.beginPath();
+            freeCtx.moveTo(x, y);
+        }, { passive: true });
+
+        freeCanvas.addEventListener('touchmove', (e) => {
+            if (!isPainting || state.interactionMode !== 'paint') return;
+            const { x, y } = getCanvasCoords(e);
+            freeCtx.lineTo(x, y);
+            freeCtx.strokeStyle = document.getElementById('brush-color').value;
+            freeCtx.lineWidth = document.getElementById('brush-size').value;
+            freeCtx.lineCap = 'round';
+            freeCtx.stroke();
+        }, { passive: true });
+
+        window.addEventListener('touchend', () => { isPainting = false; });
+
+        function clearNailArtCanvas() {
+            freeCtx.clearRect(0, 0, freeCanvas.width, freeCanvas.height);
+            document.getElementById('charms-layer').innerHTML = '';
+            state.charmsCount = 0;
+            updateQuoteCalculator();
+            playSound('pop');
+            showToast("🧹 Lienzo de arte libre limpio");
+        }
+
+        /* ==========================================================================
+           6. VIDEOS PROCEDURALES HD EN TIEMPO REAL (Hero Macro + 3 Video Reels)
+           ========================================================================== */
+        let heroShaderIdx = 0;
+        const heroShaders = [
+            { title: "Velvet Rose & Liquid Gold", c1: "#2D1E2F", c2: "#E8B4B8", c3: "#D4AF37" },
+            { title: "Holographic Ocean Glaze", c1: "#1A2A3A", c2: "#A3C4BC", c3: "#B8B8FF" },
+            { title: "Cherry Chrome Couture", c1: "#4A0E1E", c2: "#C87D75", c3: "#FFD1DC" }
+        ];
+        let pointerRipple = { x: 0.5, y: 0.5, active: 0 };
+
+        function cycleHeroShader() {
+            heroShaderIdx = (heroShaderIdx + 1) % heroShaders.length;
+            document.getElementById('hero-shader-title').textContent = heroShaders[heroShaderIdx].title;
+            playSound('chime');
+        }
+
+        const reelStates = { 1: true, 2: true, 3: true };
+        function toggleReelPlay(id) {
+            reelStates[id] = !reelStates[id];
+            document.getElementById(`reel-btn-${id}`).textContent = reelStates[id] ? '⏸' : '▶';
+            playSound('pop');
+        }
+
+        function initProceduralVideos() {
+            const heroCanvas = document.getElementById('hero-macro-canvas');
+            const hCtx = heroCanvas.getContext('2d');
+            
+            heroCanvas.addEventListener('mousemove', (e) => {
+                const r = heroCanvas.getBoundingClientRect();
+                pointerRipple.x = (e.clientX - r.left) / r.width;
+                pointerRipple.y = (e.clientY - r.top) / r.height;
+                pointerRipple.active = 1;
+            });
+
+            const r1 = document.getElementById('reel-canvas-1').getContext('2d');
+            const r2 = document.getElementById('reel-canvas-2').getContext('2d');
+            const r3 = document.getElementById('reel-canvas-3').getContext('2d');
+
+            let t = 0;
+            function renderLoop() {
+                t += 0.025;
+
+                // 1. Hero Macro Liquid Shader
+                if (heroCanvas.width !== heroCanvas.clientWidth) {
+                    heroCanvas.width = heroCanvas.clientWidth;
+                    heroCanvas.height = heroCanvas.clientHeight;
+                }
+                const hw = heroCanvas.width, hh = heroCanvas.height;
+                const theme = heroShaders[heroShaderIdx];
+                const grad = hCtx.createLinearGradient(0, 0, hw, hh);
+                grad.addColorStop(0, theme.c1);
+                grad.addColorStop(0.5 + Math.sin(t)*0.2, theme.c2);
+                grad.addColorStop(1, theme.c3);
+                hCtx.fillStyle = grad;
+                hCtx.fillRect(0, 0, hw, hh);
+
+                // Ondas líquidas magnéticas
+                for (let i = 0; i < 6; i++) {
+                    hCtx.beginPath();
+                    const cx = hw * (0.5 + Math.cos(t + i) * 0.25);
+                    const cy = hh * (0.5 + Math.sin(t * 0.8 + i) * 0.25);
+                    const rad = 50 + i * 28 + Math.sin(t * 2) * 10;
+                    hCtx.arc(cx, cy, rad, 0, Math.PI * 2);
+                    hCtx.strokeStyle = `rgba(255,255,255,${0.18 - i*0.02})`;
+                    hCtx.lineWidth = 2;
+                    hCtx.stroke();
+                }
+
+                // 2. Reel 1: Cat-Eye Magnético
+                if (reelStates[1]) {
+                    const c = r1.canvas;
+                    if (c.width !== c.clientWidth) { c.width = c.clientWidth; c.height = c.clientHeight; }
+                    r1.fillStyle = '#241326';
+                    r1.fillRect(0, 0, c.width, c.height);
+                    const beamX = c.width * (0.5 + Math.sin(t * 1.4) * 0.35);
+                    const beam = r1.createRadialGradient(beamX, c.height * 0.45, 5, beamX, c.height * 0.45, c.width * 0.65);
+                    beam.addColorStop(0, '#FF9EBB');
+                    beam.addColorStop(0.4, '#8B3A62');
+                    beam.addColorStop(1, 'transparent');
+                    r1.fillStyle = beam;
+                    r1.fillRect(0, 0, c.width, c.height);
+                }
+
+                // 3. Reel 2: 3D Molten Gold
+                if (reelStates[2]) {
+                    const c = r2.canvas;
+                    if (c.width !== c.clientWidth) { c.width = c.clientWidth; c.height = c.clientHeight; }
+                    r2.fillStyle = '#3B2820';
+                    r2.fillRect(0, 0, c.width, c.height);
+                    for (let j = 0; j < 5; j++) {
+                        r2.beginPath();
+                        r2.ellipse(
+                            c.width * 0.5 + Math.sin(t + j) * 35,
+                            c.height * (0.25 + j * 0.14),
+                            65 + Math.cos(t * 1.5 + j) * 15,
+                            22,
+                            Math.sin(t * 0.5) * 0.3,
+                            0, Math.PI * 2
+                        );
+                        r2.strokeStyle = '#F5D061';
+                        r2.lineWidth = 5;
+                        r2.stroke();
+                    }
+                }
+
+                // 4. Reel 3: Strawberry Milk Aura
+                if (reelStates[3]) {
+                    const c = r3.canvas;
+                    if (c.width !== c.clientWidth) { c.width = c.clientWidth; c.height = c.clientHeight; }
+                    r3.fillStyle = '#F9E5E8';
+                    r3.fillRect(0, 0, c.width, c.height);
+                    const aura = r3.createRadialGradient(
+                        c.width * 0.5, c.height * 0.48, 10,
+                        c.width * 0.5, c.height * 0.48, c.width * (0.45 + Math.sin(t)*0.08)
+                    );
+                    aura.addColorStop(0, '#FF5C8A');
+                    aura.addColorStop(0.6, '#F4A2B8');
+                    aura.addColorStop(1, 'rgba(249,229,232,0)');
+                    r3.fillStyle = aura;
+                    r3.fillRect(0, 0, c.width, c.height);
+                }
+
+                requestAnimationFrame(renderLoop);
+            }
+            renderLoop();
+        }
+
+        /* ==========================================================================
+           7. COTIZADOR DINÁMICO, NOTIFICACIONES TOAST & RESERVA
+           ========================================================================== */
+        function updateQuoteCalculator() {
+            const avgLen = state.fingers.reduce((acc, f) => acc + f.length, 0) / 5;
+            const mm = Math.round(avgLen * 16);
+            const hasSpecialFinish = state.fingers.some(f => f.finish === 'chrome' || f.finish === 'holo');
+            const hasSpecialArt = state.fingers.some(f => f.pattern !== 'solid');
+
+            let price = 520;
+            if (avgLen > 1.25) price += 120;
+            if (hasSpecialFinish) price += 90;
+            if (hasSpecialArt) price += 80;
+            price += state.charmsCount * 25;
+
+            document.getElementById('quote-base-desc').textContent = `Set Soft-Gel (${mm}mm promedio)`;
+            document.getElementById('quote-art-desc').textContent = `${hasSpecialFinish ? 'Chrome/Holo' : 'Glossy/Matte'} ${hasSpecialArt ? '+ Nail Art' : ''}`;
+            document.getElementById('quote-charms-count').textContent = `${state.charmsCount} cristales/dijes`;
+            document.getElementById('quote-total-price').textContent = `$${price} MXN`;
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = "glass-panel px-4 py-3 rounded-2xl text-xs font-semibold text-aura-plum shadow-xl border border-aura-rose/60 transform transition-all duration-300 translate-y-2 opacity-0";
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function bookAppointment() {
+            const name = document.getElementById('client-name').value.trim();
+            const date = document.getElementById('client-date').value;
+            if (!name) {
+                showToast("⚠️ Por favor ingresa tu nombre para guardar tu diseño.");
+                return;
+            }
+            playSound('chime');
+            showToast(`💖 ¡Gracias ${name}! Tu diseño personalizado y cita ${date ? 'para el ' + date : ''} han sido registrados.`);
+        }
+
+        // Inicialización al cargar la página
+        window.addEventListener('load', () => {
+            resizeFreeCanvas();
+            renderNails();
+            initProceduralVideos();
+        });
+
+
+        window.addEventListener('resize', resizeFreeCanvas);
+    </script>
+</body>
+</html>
